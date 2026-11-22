@@ -94,3 +94,13 @@ test("rejeita plano inválido e não publica conteúdo didático no resumo de me
   assert.equal(summary.length,SUBJECTS.length);
   assert.ok(summary.every(s=>!Object.hasOwn(s,"guidance")&&!Object.hasOwn(s,"text")));
 });
+
+test("IFES usa as cinco áreas da prova e o nível de ingresso, sem inventar gabarito",()=>{
+  const context=buildStudyContext("impara","ifes",20);
+  assert.match(context,/Edital nº 46\/2026/);
+  assert.match(context,/nível do ensino fundamental/);
+  assert.match(context,/não constituem gabarito oficial/);
+  assert.deepEqual(CURRICULUM.ifes.modules.map(module=>module.title),SUBJECTS.find(subject=>subject.id==="ifes").topics);
+  assert.deepEqual(CURRICULUM.ifes.modules.map(module=>module.pages),["2–6","7–11","12–14","15–17","18–19"]);
+  assert.doesNotMatch(context,/DISCIPLINA poo/);
+});

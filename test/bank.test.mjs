@@ -2,6 +2,23 @@ import test from "node:test";
 import assert from "node:assert/strict";
 import {SUBJECTS,BANK,createDemoQuestions,hasSemesterCoverage,interleaveSemester,createSemesterAllocation} from "../public/bank.js";
 
+test("IFES permite simulados de todos os tamanhos e cobre as cinco áreas",()=>{
+  for(const count of [5,10,15,20]){
+    const questions=createDemoQuestions("impara","ifes",count);
+    assert.equal(questions.length,count);
+    assert.equal(new Set(questions.map(q=>q.prompt)).size,count);
+    assert.ok(questions.every(q=>q.subjectId==="ifes"&&q.options.length===4));
+  }
+  const questions=createDemoQuestions("impara","ifes",20);
+  assert.deepEqual(new Set(questions.map(q=>q.topic)),new Set(SUBJECTS.find(subject=>subject.id==="ifes").topics));
+  const cube=questions.find(q=>q.prompt.includes("caixa cúbica"));
+  assert.equal(cube.options[cube.correctIndex],"96 cm²");
+  const interest=questions.find(q=>q.prompt.includes("R$ 800,00"));
+  assert.equal(interest.options[interest.correctIndex],"R$ 832,32");
+  const scale=questions.find(q=>q.prompt.includes("1:500.000"));
+  assert.equal(scale.options[scale.correctIndex],"15 km");
+});
+
 test("cada disciplina tem ao menos cinco questões de quatro alternativas",()=>{
   assert.equal(new Set(SUBJECTS.map(s=>s.id)).size,SUBJECTS.length);
   for(const s of SUBJECTS){

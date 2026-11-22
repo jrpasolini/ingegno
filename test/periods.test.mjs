@@ -33,7 +33,7 @@ test("os períodos 1 a 4 e Outros existem e cada disciplina está em um só",()=
   assert.ok(quarto.subjectIds.includes("comportamento"));
   assert.ok(quarto.subjectIds.includes("poo"));
   const outros=PERIODS.find(period=>period.id==="outros");
-  for(const id of ["agil","riscos","planejamento","criacao","interfaces","redes","trunfo","xadrez","batalha"]){
+  for(const id of ["agil","riscos","planejamento","criacao","interfaces","redes","trunfo","xadrez","batalha","ifes"]){
     assert.ok(outros.subjectIds.includes(id),id);
   }
   assert.equal(outros.subjectIds.includes("comportamento"),false);

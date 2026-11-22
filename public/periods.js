@@ -11,7 +11,7 @@ export const PERIODS = [
   {
     id: "outros",
     label: "Outros",
-    subjectIds: ["agil", "riscos", "planejamento", "criacao", "interfaces", "redes", "trunfo", "xadrez", "batalha"]
+    subjectIds: ["agil", "riscos", "planejamento", "criacao", "interfaces", "redes", "trunfo", "xadrez", "batalha", "ifes"]
   }
 ];
 

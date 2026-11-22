@@ -2,6 +2,7 @@ import {NETWORK_QUESTIONS} from "./networks.js";
 import {BATALHA_QUESTIONS,TRUNFO_QUESTIONS,XADREZ_QUESTIONS} from "./programming.js";
 import {COMPORTAMENTO_QUESTIONS} from "./comportamento.js";
 import {POO_QUESTIONS} from "./poo.js";
+import {IFES_QUESTIONS} from "./ifes.js";
 // Questões autorais de demonstração inspiradas nos tópicos dos materiais fornecidos.
 // Os PDFs originais não são redistribuídos.
 export const SUBJECTS = [
@@ -15,13 +16,15 @@ export const SUBJECTS = [
   { id: "xadrez", name: "Xadrez em C", icon: "♟️", topics: ["Estruturas de repetição", "for, while e do-while", "Loops aninhados", "Movimento do cavalo", "Recursividade", "Laços com várias condições"] },
   { id: "batalha", name: "Batalha Naval em C", icon: "🚢", topics: ["Vetores", "Matrizes", "Índices e limites", "Loops aninhados", "Tabuleiro", "Habilidades em matriz"] },
   { id: "comportamento", name: "Comportamento Organizacional", icon: "🤝", topics: ["As pessoas nas organizações", "A motivação e o trabalho", "Comunicação no ambiente de trabalho", "Liderança, poder e autoridade", "Ética, inclusão e diversidade", "Desenvolvimento de equipes de alta performance"] },
-  { id: "poo", name: "Programação Orientada a Objetos", icon: "☕", topics: ["Introdução à programação OO em Java", "Herança em Java", "Persistência com JPA e ORM", "Threads e multiprogramação", "Exceções em Java"] }
+  { id: "poo", name: "Programação Orientada a Objetos", icon: "☕", topics: ["Introdução à programação OO em Java", "Herança em Java", "Persistência com JPA e ORM", "Threads e multiprogramação", "Exceções em Java"] },
+  { id: "ifes", name: "Prova do IFES — Edital 46/2026", icon: "📚", topics: ["Língua Portuguesa", "Matemática", "Ciências naturais", "História e cidadania", "Geografia"] }
 ];
 // [enunciado, certa, errada1, errada2, errada3, explicação, tópico]
 export const BANK = {
   redes: NETWORK_QUESTIONS,
   comportamento: COMPORTAMENTO_QUESTIONS,
   poo: POO_QUESTIONS,
+  ifes: IFES_QUESTIONS,
   trunfo: TRUNFO_QUESTIONS,
   xadrez: XADREZ_QUESTIONS,
   batalha: BATALHA_QUESTIONS,

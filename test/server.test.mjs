@@ -71,6 +71,7 @@ test("backend responde, cria sessão e corrige deterministicamente",async()=>{
     assert.ok(list.subjects.some(s=>s.id==='batalha'&&s.name==='Batalha Naval em C'));
     assert.ok(list.subjects.some(s=>s.id==='comportamento'&&s.name==='Comportamento Organizacional'));
     assert.ok(list.subjects.some(s=>s.id==='poo'&&s.name==='Programação Orientada a Objetos'));
+    assert.ok(list.subjects.some(s=>s.id==='ifes'&&s.name==='Prova do IFES — Edital 46/2026'));
     const networkSession=await fetch(origin+'/ingegno/api/session',{method:'POST',
       headers:{'content-type':'application/json'},body:JSON.stringify({mode:'impara',subjectId:'redes',count:20})});
     assert.equal(networkSession.status,200);
@@ -93,7 +94,11 @@ test("backend responde, cria sessão e corrige deterministicamente",async()=>{
     const trunfoData=await trunfoSession.json();
     assert.equal(trunfoData.questions.length,5);
     assert.ok(trunfoData.questions.every(q=>q.subjectId==='trunfo'));
-    for(const subjectId of ['comportamento','poo']){
+    const ifesModule=await fetch(origin+'/ingegno/ifes.js');
+    assert.equal(ifesModule.status,200);
+    assert.match(ifesModule.headers.get('content-type'),/text\/javascript/);
+    assert.match(await ifesModule.text(),/IFES_QUESTIONS/);
+    for(const subjectId of ['comportamento','poo','ifes']){
       const created=await fetch(origin+'/ingegno/api/session',{method:'POST',
         headers:{'content-type':'application/json'},body:JSON.stringify({mode:'impara',subjectId,count:5})});
       assert.equal(created.status,200,subjectId);

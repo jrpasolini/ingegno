@@ -29,7 +29,7 @@ async function generate(mode,subjectId,count){
   const allocation=mode==="sapienza"?createSemesterAllocation(count):null;
   const context=buildStudyContext(mode,subjectId,count,allocation);
   const quotaText=allocation?Object.entries(allocation).filter(([,n])=>n>0).map(([id,n])=>id+": "+n).join("; "):"";
-  const task="Produza EXATAMENTE "+count+" questões universitárias ORIGINAIS em português brasileiro, quatro opções distintas e UMA correta por questão. "+
+  const task="Produza EXATAMENTE "+count+" questões ORIGINAIS em português brasileiro, no nível de ensino indicado pelas notas de cada disciplina (universitário quando não indicado), quatro opções distintas e UMA correta por questão. "+
     "Use APENAS as notas curriculares abaixo como base factual. Elas são sínteses dos módulos didáticos, não o texto integral dos PDFs. "+
     "Não copie enunciados de provas, não invente datas ou fatos que não estejam nas notas, nem afirme ter lido os PDFs. "+
     "Cubra os diferentes módulos da disciplina de forma equilibrada, com questões de compreensão e aplicação. "+
@@ -118,6 +118,7 @@ async function handler(req,res){
     "/ingegno/programming.js":["programming.js","text/javascript"],
     "/ingegno/comportamento.js":["comportamento.js","text/javascript"],
     "/ingegno/poo.js":["poo.js","text/javascript"],
+    "/ingegno/ifes.js":["ifes.js","text/javascript"],
     "/ingegno/performance.js":["performance.js","text/javascript"],
     "/ingegno/pwa.js":["pwa.js","text/javascript"],
     "/ingegno/sw.js":["sw.js","text/javascript"],

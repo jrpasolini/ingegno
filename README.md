@@ -31,7 +31,7 @@ Cada item de `PERIODS` tem:
 - `label` — texto do menu, por exemplo `5º Período`.
 - `subjectIds` — ids das disciplinas daquele período, na ordem do menu. Os ids são os de `SUBJECTS` em `public/bank.js`.
 
-Os períodos 1 a 4 já existem. O 4º período começa com Comportamento Organizacional e Programação Orientada a Objetos; para incluir outra disciplina desse período, acrescente o id em `subjectIds`. Os períodos 1 a 3 seguem vazios. Enquanto um período não tiver disciplinas, o menu mostra **Nenhuma disciplina cadastrada ainda** e o botão de iniciar o simulado fica desabilitado. A abertura continua em **Outros** enquanto esse período tiver disciplinas, com as nove disciplinas anteriores. Se Outros ficar vazio, abre o primeiro período que tiver alguma.
+Os períodos 1 a 4 já existem. O 4º período começa com Comportamento Organizacional e Programação Orientada a Objetos; para incluir outra disciplina desse período, acrescente o id em `subjectIds`. Os períodos 1 a 3 seguem vazios. Enquanto um período não tiver disciplinas, o menu mostra **Nenhuma disciplina cadastrada ainda** e o botão de iniciar o simulado fica desabilitado. A abertura continua em **Outros** enquanto esse período tiver disciplinas, com as nove disciplinas anteriores e a Prova do IFES. Se Outros ficar vazio, abre o primeiro período que tiver alguma.
 
 ### Incluir um período
 
@@ -79,11 +79,13 @@ O arquivo `curriculum.mjs` contém **sínteses originais e curtas** dos materiai
 | Batalha Naval em C | Jogo de Batalha Naval (47264) | Vetores e tabuleiro 10x10, navios diagonais, habilidades em matriz |
 | Comportamento Organizacional | Plano de ensino, paráfrase dos seis temas | Pessoas, motivação, comunicação, liderança, ética e equipes |
 | Programação Orientada a Objetos | Temas de Java, paráfrase | Introdução à OO, herança, JPA/ORM, threads e exceções |
+| Prova do IFES — Edital 46/2026 (Outros) | Caderno de prova dos cursos técnicos integrados ao ensino médio | Língua Portuguesa, Matemática, Ciências, História e Geografia |
 
 Os nove uploads recentes de `00487` têm exatamente o **mesmo conteúdo** (mesmo hash SHA-256), por isso representam um único material — não nove disciplinas. Além dessas nove fontes, o 4º período tem as duas sínteses acima. O plano de ensino e a prova que originaram essas sínteses não estão no repositório.
 
 - **Impara** fornece ao modelo as notas de uma disciplina; **Sapienza** utiliza todas as disciplinas cadastradas e distribui as perguntas com diferenças de no máximo uma questão por matéria. Com menos questões do que disciplinas, algumas ficam de fora daquela rodada; com 15 ou 20, o conjunto atual entra inteiro.
 - O banco `public/bank.js` continua sendo uma **demonstração offline** de questões autorais e poderá conter menos questões do que o tamanho solicitado em Impara. Para geração dinâmica com base nos capítulos, é necessário `NVIDIA_API_KEY`.
+- IFES possui 20 questões autorais de demonstração em `public/ifes.js` e notas para geração por IA em `ifes-curriculum.mjs`, no nível do ensino fundamental. O PDF tem 40 questões de cinco alternativas; os simulados mantêm o formato do projeto (5, 10, 15 ou 20 questões de quatro alternativas), sem reproduzir a prova. A página final é um rascunho em branco, não um gabarito oficial.
 - A verificação da saída da IA checa formato, unicidade das alternativas e cobertura de disciplinas, mas não substitui **revisão humana de precisão pedagógica**. Uma referência resumida não equivale ao documento integral.
 
 ## Limitações MVP

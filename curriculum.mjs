@@ -2,6 +2,7 @@ import {NETWORK_CURRICULUM} from "./network-curriculum.mjs";
 import {BATALHA_CURRICULUM,TRUNFO_CURRICULUM,XADREZ_CURRICULUM} from "./programming-curriculum.mjs";
 import {COMPORTAMENTO_CURRICULUM} from "./comportamento-curriculum.mjs";
 import {POO_CURRICULUM} from "./poo-curriculum.mjs";
+import {IFES_CURRICULUM} from "./ifes-curriculum.mjs";
 /**
  * Guia curricular sintético e autoral para os simulados do Ingegno.
  *
@@ -99,6 +100,7 @@ export const CURRICULUM = Object.freeze({
   batalha: BATALHA_CURRICULUM,
   comportamento: COMPORTAMENTO_CURRICULUM,
   poo: POO_CURRICULUM,
+  ifes: IFES_CURRICULUM,
   interfaces: {
     title: "Evolução das Interfaces",
     source: "A evolução e importância da interface de um Website (00487)",
