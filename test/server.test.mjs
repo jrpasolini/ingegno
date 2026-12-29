@@ -71,6 +71,9 @@ test("backend responde, cria sessão e corrige deterministicamente",async()=>{
     assert.ok(list.subjects.some(s=>s.id==='batalha'&&s.name==='Batalha Naval em C'));
     assert.ok(list.subjects.some(s=>s.id==='comportamento'&&s.name==='Comportamento Organizacional'));
     assert.ok(list.subjects.some(s=>s.id==='poo'&&s.name==='Programação Orientada a Objetos'));
+    assert.ok(list.subjects.some(s=>s.id==='indicadores-ti'&&s.name==='Indicadores de Desempenho de TI'));
+    assert.ok(list.subjects.some(s=>s.id==='gerencia-configuracao'&&s.name==='Gerência de Configuração'));
+    assert.ok(list.subjects.some(s=>s.id==='pensamento-computacional'&&s.name==='Pensamento Computacional'));
     assert.ok(list.subjects.some(s=>s.id==='ifes'&&s.name==='Prova do IFES — Edital 46/2026'));
     const networkSession=await fetch(origin+'/ingegno/api/session',{method:'POST',
       headers:{'content-type':'application/json'},body:JSON.stringify({mode:'impara',subjectId:'redes',count:20})});
@@ -98,7 +101,12 @@ test("backend responde, cria sessão e corrige deterministicamente",async()=>{
     assert.equal(ifesModule.status,200);
     assert.match(ifesModule.headers.get('content-type'),/text\/javascript/);
     assert.match(await ifesModule.text(),/IFES_QUESTIONS/);
-    for(const subjectId of ['comportamento','poo','ifes']){
+    for(const file of ['indicadores-ti.js','gerencia-configuracao.js','pensamento-computacional.js']){
+      const moduleResponse=await fetch(origin+'/ingegno/'+file);
+      assert.equal(moduleResponse.status,200,file);
+      assert.match(moduleResponse.headers.get('content-type'),/text\/javascript/);
+    }
+    for(const subjectId of ['comportamento','poo','indicadores-ti','gerencia-configuracao','pensamento-computacional','ifes']){
       const created=await fetch(origin+'/ingegno/api/session',{method:'POST',
         headers:{'content-type':'application/json'},body:JSON.stringify({mode:'impara',subjectId,count:5})});
       assert.equal(created.status,200,subjectId);
@@ -106,6 +114,15 @@ test("backend responde, cria sessão e corrige deterministicamente",async()=>{
       assert.equal(data.questions.length,5);
       assert.ok(data.questions.every(q=>q.subjectId===subjectId&&!Object.hasOwn(q,'correctIndex')));
     }
+    const themeSession=await fetch(origin+'/ingegno/api/session',{method:'POST',
+      headers:{'content-type':'application/json'},body:JSON.stringify({mode:'impara',subjectId:'poo',topic:'Polimorfismo em Java',count:5})});
+    assert.equal(themeSession.status,200);
+    const themeData=await themeSession.json();
+    assert.equal(themeData.questions.length,5);
+    assert.ok(themeData.questions.every(q=>q.subjectId==='poo'&&q.topic==='Polimorfismo em Java'));
+    const badTheme=await fetch(origin+'/ingegno/api/session',{method:'POST',
+      headers:{'content-type':'application/json'},body:JSON.stringify({mode:'impara',subjectId:'poo',topic:'Tema inexistente',count:5})});
+    assert.equal(badTheme.status,400);
   }finally{child.kill();}
 });
 

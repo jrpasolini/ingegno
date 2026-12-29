@@ -30,12 +30,12 @@ test("os períodos 1 a 4 e Outros existem e cada disciplina está em um só",()=
     assert.deepEqual(subjectsFor(PERIODS.find(period=>period.label===label),SUBJECTS),[]);
   }
   const quarto=PERIODS.find(period=>period.label==="4º Período");
-  assert.ok(quarto.subjectIds.includes("comportamento"));
-  assert.ok(quarto.subjectIds.includes("poo"));
+  assert.deepEqual(quarto.subjectIds,["comportamento","poo","indicadores-ti","gerencia-configuracao","pensamento-computacional"]);
   const outros=PERIODS.find(period=>period.id==="outros");
   for(const id of ["agil","riscos","planejamento","criacao","interfaces","redes","trunfo","xadrez","batalha","ifes"]){
     assert.ok(outros.subjectIds.includes(id),id);
   }
-  assert.equal(outros.subjectIds.includes("comportamento"),false);
-  assert.equal(outros.subjectIds.includes("poo"),false);
+  for(const id of ["comportamento","poo","indicadores-ti","gerencia-configuracao","pensamento-computacional"]){
+    assert.equal(outros.subjectIds.includes(id),false,id);
+  }
 });
