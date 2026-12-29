@@ -1,4 +1,4 @@
-import {SUBJECTS,createDemoQuestions,hasSemesterCoverage} from "./bank.js";
+import {SUBJECTS,createDemoQuestions,hasSemesterCoverage,canFilterByTopic,filterableTopics} from "./bank.js";
 import {PERIODS,subjectsFor,defaultPeriod} from "./periods.js";
 import {analyzePerformance,teacherVerdict,examOutcome} from "./performance.js";
 const $=id=>document.getElementById(id);
@@ -24,6 +24,7 @@ document.querySelectorAll("[data-mode]").forEach(button=>button.addEventListener
   state.mode=button.dataset.mode;
   document.querySelectorAll("[data-mode]").forEach(b=>{const active=b===button;b.classList.toggle("selected",active);b.setAttribute("aria-pressed",String(active));});
   const sap=state.mode==="sapienza";$("subject-column").hidden=sap;$("sapienza-hint").hidden=!sap;
+  renderThemeOptions();
   $("start-btn").querySelector("span").textContent=sap?"ACEITAR O DESAFIO":"COMEÇAR O SIMULADO";
   updateSapienzaHint();
   syncStart();
@@ -88,7 +89,22 @@ function renderSubjectOptions(){
   const select=$("subject"),empty=!subjects.length;
   fillSelect(select,subjects.map(subject=>({id:subject.id,label:subject.name})));
   select.disabled=empty;select.hidden=empty;$("subject-empty").hidden=!empty;
+  renderThemeOptions();
   syncStart();
+}
+function selectedTheme(){
+  if(state.mode!=="impara"||$("theme-wrap").hidden)return null;
+  const value=$("theme").value;
+  return value&&value!=="*"?value:null;
+}
+function renderThemeOptions(){
+  const wrap=$("theme-wrap"),select=$("theme");
+  const subjectId=$("subject").value;
+  const show=state.mode==="impara"&&canFilterByTopic(subjectId);
+  wrap.hidden=!show;
+  if(!show){select.replaceChildren();return;}
+  fillSelect(select,[{id:"*",label:"Todos os temas"},...filterableTopics(subjectId).map(topic=>({id:topic,label:topic}))]);
+  if(!select.value)select.value="*";
 }
 function paintSubjectCount(){
   const totals=["","UMA","DUAS","TRÊS","QUATRO","CINCO","SEIS","SETE","OITO","NOVE","DEZ","ONZE","DOZE","TREZE","CATORZE","QUINZE","DEZESSEIS","DEZESSETE","DEZOITO","DEZENOVE","VINTE"];
@@ -106,16 +122,17 @@ function renderPeriodOptions(){
 async function start(){
   if(state.finishing||periodBlocksStart()){syncStart();return;}
   const btn=$("start-btn");btn.disabled=true;
-  const configuration=[...document.querySelectorAll('.mode-card,[data-count],[data-time],#subject,#period')];
+  const configuration=[...document.querySelectorAll('.mode-card,[data-count],[data-time],#subject,#period,#theme')];
   const unlock=()=>{configuration.forEach(control=>{control.disabled=false;});renderSubjectOptions();};
   configuration.forEach(control=>{control.disabled=true;});
   setNotice("start-notice","Genio está preparando seu desafio…");
   const subjectId=$("subject").value;
+  const topic=selectedTheme();
   const requestedMode=state.mode;
   let session;
   try{
     const r=await fetch("./api/session",{method:"POST",headers:{"Content-Type":"application/json"},
-      body:JSON.stringify({mode:requestedMode,...(requestedMode==="impara"?{subjectId}:{}),count:state.count})});
+      body:JSON.stringify({mode:requestedMode,...(requestedMode==="impara"?{subjectId}:{}),...(topic?{topic}:{}),count:state.count})});
     if(!r.ok){
       if(r.status!==404)throw Error((await r.json().catch(()=>({}))).error||"Falha na API.");
       throw Error("API_OFFLINE");
@@ -126,7 +143,7 @@ async function start(){
     if(!["API_OFFLINE","SEMESTER_INCOMPLETE","Failed to fetch"].includes(e.message)&&e.name!=="TypeError"){
       setNotice("start-notice",e.message);unlock();return;
     }
-    const qs=createDemoQuestions(state.mode,subjectId,state.count);
+    const qs=createDemoQuestions(state.mode,subjectId,state.count,topic);
     state.demoQuestions=qs;
     session={sessionId:null,engine:"demo",questions:qs.map(q=>({id:q.id,subjectId:q.subjectId,
       subject:SUBJECTS.find(s=>s.id===q.subjectId)?.name||"",topic:q.topic,prompt:q.prompt,options:q.options})),
@@ -214,6 +231,7 @@ async function finish(){
 }
 renderPeriodOptions();
 $("period").addEventListener("change",renderSubjectOptions);
+$("subject").addEventListener("change",renderThemeOptions);
 $("start-btn").addEventListener("click",start);
 $("next-btn").addEventListener("click",()=>{
   if(state.answers[state.current]===null)return;

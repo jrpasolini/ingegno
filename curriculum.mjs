@@ -2,6 +2,9 @@ import {NETWORK_CURRICULUM} from "./network-curriculum.mjs";
 import {BATALHA_CURRICULUM,TRUNFO_CURRICULUM,XADREZ_CURRICULUM} from "./programming-curriculum.mjs";
 import {COMPORTAMENTO_CURRICULUM} from "./comportamento-curriculum.mjs";
 import {POO_CURRICULUM} from "./poo-curriculum.mjs";
+import {INDICADORES_TI_CURRICULUM} from "./indicadores-ti-curriculum.mjs";
+import {GERENCIA_CONFIGURACAO_CURRICULUM} from "./gerencia-configuracao-curriculum.mjs";
+import {PENSAMENTO_COMPUTACIONAL_CURRICULUM} from "./pensamento-computacional-curriculum.mjs";
 import {IFES_CURRICULUM} from "./ifes-curriculum.mjs";
 /**
  * Guia curricular sintético e autoral para os simulados do Ingegno.
@@ -100,6 +103,9 @@ export const CURRICULUM = Object.freeze({
   batalha: BATALHA_CURRICULUM,
   comportamento: COMPORTAMENTO_CURRICULUM,
   poo: POO_CURRICULUM,
+  "indicadores-ti": INDICADORES_TI_CURRICULUM,
+  "gerencia-configuracao": GERENCIA_CONFIGURACAO_CURRICULUM,
+  "pensamento-computacional": PENSAMENTO_COMPUTACIONAL_CURRICULUM,
   ifes: IFES_CURRICULUM,
   interfaces: {
     title: "Evolução das Interfaces",
@@ -125,19 +131,30 @@ export const CURRICULUM = Object.freeze({
   }
 });
 
-export function buildStudyContext(mode,subjectId,count,allocation=null){
+const SAPIENZA_GUIDANCE_LIMIT=1400;
+function clipGuidance(text,limit){
+  if(!limit||text.length<=limit)return text;
+  return text.slice(0,limit).replace(/\s+\S*$/,"")+" […]";
+}
+export function buildStudyContext(mode,subjectId,count,allocation=null,topic=null){
   const ids=mode==="sapienza"?Object.keys(CURRICULUM):[subjectId];
   if(!ids.every(id=>Object.hasOwn(CURRICULUM,id)))throw new Error("Disciplina inexistente");
+  if(topic){
+    if(mode!=="impara")throw new Error("Tema disponível apenas no Impara");
+    if(!CURRICULUM[subjectId].modules.some(module=>module.title===topic))throw new Error("Tema inexistente");
+  }
   const quotas=mode==="sapienza"?(allocation??Object.fromEntries(ids.map((id,i)=>[
     id,Math.floor(count/ids.length)+(i<count%ids.length?1:0)
   ]))):{[subjectId]:count};
   if(!ids.every(id=>Number.isInteger(quotas[id])&&quotas[id]>=0)||
      ids.reduce((sum,id)=>sum+quotas[id],0)!==count)throw new Error("Distribuição curricular inválida");
+  const guidanceLimit=mode==="sapienza"?SAPIENZA_GUIDANCE_LIMIT:0;
   return ids.filter(id=>quotas[id]>0).map(id=>{
     const item=CURRICULUM[id];
-    const modules=item.modules.map((module,index)=>{
+    const selected=topic?item.modules.filter(module=>module.title===topic):item.modules;
+    const modules=selected.map((module,index)=>{
       const pages=module.pages?" (páginas "+module.pages+")":"";
-      return String(index+1)+". "+module.title+pages+": "+module.guidance;
+      return String(index+1)+". "+module.title+pages+": "+clipGuidance(module.guidance,guidanceLimit);
     }).join("\n");
     return "DISCIPLINA "+id+" — "+item.title+"; "+quotas[id]+
       " questão(ões). Material de referência: "+item.source+".\n"+modules;

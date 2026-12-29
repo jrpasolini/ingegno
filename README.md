@@ -31,7 +31,9 @@ Cada item de `PERIODS` tem:
 - `label` — texto do menu, por exemplo `5º Período`.
 - `subjectIds` — ids das disciplinas daquele período, na ordem do menu. Os ids são os de `SUBJECTS` em `public/bank.js`.
 
-Os períodos 1 a 4 já existem. O 4º período começa com Comportamento Organizacional e Programação Orientada a Objetos; para incluir outra disciplina desse período, acrescente o id em `subjectIds`. Os períodos 1 a 3 seguem vazios. Enquanto um período não tiver disciplinas, o menu mostra **Nenhuma disciplina cadastrada ainda** e o botão de iniciar o simulado fica desabilitado. A abertura continua em **Outros** enquanto esse período tiver disciplinas, com as nove disciplinas anteriores e a Prova do IFES. Se Outros ficar vazio, abre o primeiro período que tiver alguma.
+Os períodos 1 a 4 já existem. O 4º período reúne as cinco disciplinas de Engenharia de Software 2026.4: Comportamento Organizacional, Programação Orientada a Objetos, Indicadores de Desempenho de TI, Gerência de Configuração e Pensamento Computacional. Para incluir outra disciplina desse período, acrescente o id em `subjectIds`. Os períodos 1 a 3 seguem vazios. Enquanto um período não tiver disciplinas, o menu mostra **Nenhuma disciplina cadastrada ainda** e o botão de iniciar o simulado fica desabilitado. A abertura continua em **Outros** enquanto esse período tiver disciplinas, com as nove disciplinas anteriores e a Prova do IFES. Se Outros ficar vazio, abre o primeiro período que tiver alguma.
+
+No Impara, quando os tópicos da disciplina coincidem com o banco, aparece o menu **Tema**: **Todos os temas** ou um tema só. O simulado envia `topic` junto com `subjectId`. Sapienza continua misturando todas as disciplinas cadastradas e não filtra por tema.
 
 ### Incluir um período
 
@@ -47,7 +49,7 @@ Repita o mesmo formato para o 6º, 7º e 8º. Não é preciso alterar o HTML, o 
 
 1. Se a disciplina ainda não existe, acrescente-a em `SUBJECTS` dentro de `public/bank.js` (`id`, `name`, `icon`, `topics`) e as questões de demonstração em `BANK`, na chave igual ao `id`.
 2. Em `public/periods.js`, coloque esse `id` no `subjectIds` do período certo. Cada id deve aparecer em exatamente um período. Uma disciplina nova, enquanto o período dela não estiver definido, entra em **Outros**.
-3. Para a geração por IA, acrescente um módulo em `curriculum.mjs` ou num arquivo importado por ele, como `comportamento-curriculum.mjs` e `poo-curriculum.mjs`. Cada módulo tem `title` (o tema, igual ao item de `topics`) e `guidance` (paráfrase curta que orienta as questões). Não copie plano de ensino nem prova para o repositório. Sem essas notas, o modo demonstração continua funcionando; a IA não recebe o material dessa disciplina.
+3. Para a geração por IA, acrescente um módulo em `curriculum.mjs` ou num arquivo importado por ele, como `comportamento-curriculum.mjs` e `poo-curriculum.mjs`. Cada módulo tem `title` (o tema, igual ao item de `topics`) e `guidance` (síntese autoral que orienta as questões). Não copie plano de ensino nem prova para o repositório. Sem essas notas, o modo demonstração continua funcionando; a IA não recebe o material dessa disciplina.
 
 O nome exibido no menu vem de `SUBJECTS`. Mudar o nome lá atualiza o menu e a prova, sem editar o HTML. As notas entram no único pedido de questões feito à NVIDIA por simulado; não há chamada extra por período, tema ou questão. A correção continua com o pedido de parecer que já existia.
 
@@ -64,7 +66,7 @@ No arquivo curricular da disciplina, acrescente um objeto `{ title, guidance }` 
 
 ## Conteúdo acadêmico e geração por IA
 
-O arquivo `curriculum.mjs` contém **sínteses originais e curtas** dos materiais acadêmicos. O PDF original **não é publicado**. O backend envia essas notas no único prompt de geração da NVIDIA Build, para que o modelo produza questões alinhadas aos temas. Comportamento Organizacional e Programação Orientada a Objetos seguem o mesmo caminho: a paráfrase fica no repositório; o plano de ensino e a prova não.
+O arquivo `curriculum.mjs` contém **sínteses originais** dos materiais acadêmicos. O PDF original **não é publicado**. O backend envia essas notas no único prompt de geração da NVIDIA Build, para que o modelo produza questões alinhadas aos temas. No 4º período, as sínteses longas ficam em `content/sinteses/` e entram no currículo do servidor; o GitHub Pages não as publica. Se o Impara escolher um tema, só essa síntese vai ao modelo. No Sapienza, cada síntese longa é recortada para o prompt caber no tempo do plano Free.
 
 | Disciplina | Material | Capítulos |
 | --- | --- | --- |
@@ -77,13 +79,16 @@ O arquivo `curriculum.mjs` contém **sínteses originais e curtas** dos materiai
 | Super Trunfo em C | Super Trunfo em C: desenvolvendo a lógica do jogo (47262) | Decisão simples e composta, operadores lógicos e switch, ternário e dois atributos |
 | Xadrez em C | Movimentação de peças de xadrez (47263) | for/while/do-while, laços aninhados e cavalo, recursividade |
 | Batalha Naval em C | Jogo de Batalha Naval (47264) | Vetores e tabuleiro 10x10, navios diagonais, habilidades em matriz |
-| Comportamento Organizacional | Plano de ensino, paráfrase dos seis temas | Pessoas, motivação, comunicação, liderança, ética e equipes |
-| Programação Orientada a Objetos | Temas de Java, paráfrase | Introdução à OO, herança, JPA/ORM, threads e exceções |
+| Comportamento Organizacional | Sínteses autorais 2026.4 | Pessoas, motivação, comunicação, liderança, ética e equipes |
+| Programação Orientada a Objetos | Sínteses autorais 2026.4 | Introdução à OO, herança, polimorfismo, exceções, threads e persistência |
+| Indicadores de Desempenho de TI | Sínteses autorais 2026.4 | Introdução, teoria de indicadores de TI, OKR e tipos de indicadores |
+| Gerência de Configuração | Sínteses autorais 2026.4 | Fundamentos, mudanças e versões, construção e liberação, DevOps, auditoria |
+| Pensamento Computacional | Sínteses autorais 2026.4 | Princípios da computação, pensamento computacional, sistemas, imagens, programação e IA |
 | Prova do IFES — Edital 46/2026 (Outros) | Caderno de prova dos cursos técnicos integrados ao ensino médio | Língua Portuguesa, Matemática, Ciências, História e Geografia |
 
-Os nove uploads recentes de `00487` têm exatamente o **mesmo conteúdo** (mesmo hash SHA-256), por isso representam um único material — não nove disciplinas. Além dessas nove fontes, o 4º período tem as duas sínteses acima. O plano de ensino e a prova que originaram essas sínteses não estão no repositório.
+Os nove uploads recentes de `00487` têm exatamente o **mesmo conteúdo** (mesmo hash SHA-256), por isso representam um único material — não nove disciplinas. O 4º período usa sínteses autorais de 2026.4; PDFs, planos de ensino e provas originais não estão no repositório.
 
-- **Impara** fornece ao modelo as notas de uma disciplina; **Sapienza** utiliza todas as disciplinas cadastradas e distribui as perguntas com diferenças de no máximo uma questão por matéria. Com menos questões do que disciplinas, algumas ficam de fora daquela rodada; com 15 ou 20, o conjunto atual entra inteiro.
+- **Impara** fornece ao modelo as notas de uma disciplina, ou só a síntese do tema escolhido; **Sapienza** utiliza todas as disciplinas cadastradas e distribui as perguntas com diferenças de no máximo uma questão por matéria. Com menos questões do que disciplinas, algumas ficam de fora daquela rodada; com 15 ou 20, o conjunto atual entra inteiro. Com 15 disciplinas, o desafio de 5 questões sorteia 5 matérias.
 - O banco `public/bank.js` continua sendo uma **demonstração offline** de questões autorais e poderá conter menos questões do que o tamanho solicitado em Impara. Para geração dinâmica com base nos capítulos, é necessário `NVIDIA_API_KEY`.
 - IFES possui 20 questões autorais de demonstração em `public/ifes.js` e notas para geração por IA em `ifes-curriculum.mjs`, no nível do ensino fundamental. O PDF tem 40 questões de cinco alternativas; os simulados mantêm o formato do projeto (5, 10, 15 ou 20 questões de quatro alternativas), sem reproduzir a prova. A página final é um rascunho em branco, não um gabarito oficial.
 - A verificação da saída da IA checa formato, unicidade das alternativas e cobertura de disciplinas, mas não substitui **revisão humana de precisão pedagógica**. Uma referência resumida não equivale ao documento integral.

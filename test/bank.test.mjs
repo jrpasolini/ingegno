@@ -43,7 +43,7 @@ test("Redes de Computadores possui vinte questões autorais de demonstração",(
   assert.ok(qs.some(q=>q.topic.includes("História")));
 });
 
-test("Sapienza com cinco questões seleciona cinco das nove matérias",()=>{
+test("Sapienza com cinco questões seleciona cinco matérias distintas",()=>{
   for(let i=0;i<25;i++){
     const qs=createDemoQuestions("sapienza",null,5);
     assert.equal(qs.length,5);

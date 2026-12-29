@@ -2,6 +2,9 @@ import {NETWORK_QUESTIONS} from "./networks.js";
 import {BATALHA_QUESTIONS,TRUNFO_QUESTIONS,XADREZ_QUESTIONS} from "./programming.js";
 import {COMPORTAMENTO_QUESTIONS} from "./comportamento.js";
 import {POO_QUESTIONS} from "./poo.js";
+import {INDICADORES_TI_QUESTIONS} from "./indicadores-ti.js";
+import {GERENCIA_CONFIGURACAO_QUESTIONS} from "./gerencia-configuracao.js";
+import {PENSAMENTO_COMPUTACIONAL_QUESTIONS} from "./pensamento-computacional.js";
 import {IFES_QUESTIONS} from "./ifes.js";
 // Questões autorais de demonstração inspiradas nos tópicos dos materiais fornecidos.
 // Os PDFs originais não são redistribuídos.
@@ -16,7 +19,10 @@ export const SUBJECTS = [
   { id: "xadrez", name: "Xadrez em C", icon: "♟️", topics: ["Estruturas de repetição", "for, while e do-while", "Loops aninhados", "Movimento do cavalo", "Recursividade", "Laços com várias condições"] },
   { id: "batalha", name: "Batalha Naval em C", icon: "🚢", topics: ["Vetores", "Matrizes", "Índices e limites", "Loops aninhados", "Tabuleiro", "Habilidades em matriz"] },
   { id: "comportamento", name: "Comportamento Organizacional", icon: "🤝", topics: ["As pessoas nas organizações", "A motivação e o trabalho", "Comunicação no ambiente de trabalho", "Liderança, poder e autoridade", "Ética, inclusão e diversidade", "Desenvolvimento de equipes de alta performance"] },
-  { id: "poo", name: "Programação Orientada a Objetos", icon: "☕", topics: ["Introdução à programação OO em Java", "Herança em Java", "Persistência com JPA e ORM", "Threads e multiprogramação", "Exceções em Java"] },
+  { id: "poo", name: "Programação Orientada a Objetos", icon: "☕", topics: ["Introdução à programação OO em Java", "Herança em Java", "Polimorfismo em Java", "Exceções em Java", "Threads e multiprogramação", "Persistência com JPA e ORM"] },
+  { id: "indicadores-ti", name: "Indicadores de Desempenho de TI", icon: "📊", topics: ["Introdução aos indicadores de desempenho", "Teoria sobre indicadores de desempenho de TI", "O uso do OKR para alcançar os objetivos estratégicos", "Tipos de indicadores de desempenho TI"] },
+  { id: "gerencia-configuracao", name: "Gerência de Configuração", icon: "🗂️", topics: ["Fundamentos da gerência de configuração", "Gerenciamento de mudanças e versões", "Gerenciamento da construção e liberação", "Gestão de configuração vs DevOps", "Auditoria e tendências da gerência de configuração"] },
+  { id: "pensamento-computacional", name: "Pensamento Computacional", icon: "💡", topics: ["Introdução aos princípios fundamentais da computação", "Pensamento computacional e aplicações nas áreas de conhecimento", "Sistemas computacionais", "Representação de imagens em computadores", "Noções de programação - exemplos com manipulação de imagens digitais", "A revolução da inteligência artificial"] },
   { id: "ifes", name: "Prova do IFES — Edital 46/2026", icon: "📚", topics: ["Língua Portuguesa", "Matemática", "Ciências naturais", "História e cidadania", "Geografia"] }
 ];
 // [enunciado, certa, errada1, errada2, errada3, explicação, tópico]
@@ -24,6 +30,9 @@ export const BANK = {
   redes: NETWORK_QUESTIONS,
   comportamento: COMPORTAMENTO_QUESTIONS,
   poo: POO_QUESTIONS,
+  "indicadores-ti": INDICADORES_TI_QUESTIONS,
+  "gerencia-configuracao": GERENCIA_CONFIGURACAO_QUESTIONS,
+  "pensamento-computacional": PENSAMENTO_COMPUTACIONAL_QUESTIONS,
   ifes: IFES_QUESTIONS,
   trunfo: TRUNFO_QUESTIONS,
   xadrez: XADREZ_QUESTIONS,
@@ -99,10 +108,26 @@ export function interleaveSemester(questions){
   while(pools.some(p=>p.length))for(const pool of pools)if(pool.length)out.push(pool.pop());
   return out;
 }
-export function createDemoQuestions(mode, subjectId, count) {
+export function filterableTopics(subjectId){
+  const subject=SUBJECTS.find(item=>item.id===subjectId);
+  if(!subject||!BANK[subjectId])return [];
+  const present=new Set(BANK[subjectId].map(row=>row[6]));
+  const topics=subject.topics.filter(topic=>present.has(topic));
+  return topics.length===subject.topics.length?topics:[];
+}
+export function canFilterByTopic(subjectId){
+  return filterableTopics(subjectId).length>1;
+}
+export function createDemoQuestions(mode, subjectId, count, topic=null) {
   const ids = mode === "sapienza" ? SUBJECTS.map(s => s.id) : [subjectId];
   if (ids.some(id => !BANK[id])) throw new Error("Disciplina inválida");
-  const pools = shuffle(ids).map(id => shuffle(BANK[id].map((row, i) => ({ id: id + "-" + i, subjectId: id, row }))));
+  if (topic) {
+    if (mode !== "impara") throw new Error("Tema disponível apenas no Impara");
+    if (!filterableTopics(subjectId).includes(topic)) throw new Error("Tema inválido");
+  }
+  const pools = shuffle(ids).map(id => shuffle(BANK[id]
+    .map((row, i) => ({ id: id + "-" + i, subjectId: id, row }))
+    .filter(item => !topic || item.row[6] === topic)));
   const picks = [];
   while (picks.length < count && pools.some(p => p.length)) {
     for (const pool of pools) { if (picks.length < count && pool.length) picks.push(pool.pop()); }

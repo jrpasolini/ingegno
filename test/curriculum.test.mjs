@@ -74,17 +74,23 @@ test("as disciplinas novas entram no mesmo prompt, sem páginas inventadas",()=>
   assert.doesNotMatch(comportamento,/páginas /);
   assert.doesNotMatch(comportamento,/DISCIPLINA poo/);
   const poo=buildStudyContext("impara","poo",5);
-  for(const title of ["Introdução à programação OO em Java","Herança em Java","Persistência com JPA e ORM","Threads e multiprogramação","Exceções em Java"]){
+  for(const title of ["Introdução à programação OO em Java","Herança em Java","Polimorfismo em Java","Persistência com JPA e ORM","Threads e multiprogramação","Exceções em Java"]){
     assert.match(poo,new RegExp(title.replace(/[.*+?^${}()|[\]\\]/g,"\\$&")));
   }
   assert.match(poo,/Liskov/);
   assert.match(poo,/equals/);
   assert.match(poo,/JDBC/);
-  assert.match(poo,/java\.lang/);
+  assert.match(poo,/Thread/);
   assert.match(poo,/try-catch/);
   assert.doesNotMatch(poo,/DISCIPLINA comportamento/);
   assert.deepEqual(CURRICULUM.comportamento.modules.map(module=>module.title),SUBJECTS.find(subject=>subject.id==="comportamento").topics);
   assert.deepEqual(CURRICULUM.poo.modules.map(module=>module.title),SUBJECTS.find(subject=>subject.id==="poo").topics);
+  for(const id of ["indicadores-ti","gerencia-configuracao","pensamento-computacional"]){
+    const context=buildStudyContext("impara",id,5);
+    assert.deepEqual(CURRICULUM[id].modules.map(module=>module.title),SUBJECTS.find(subject=>subject.id===id).topics);
+    assert.match(context,/Síntese autoral/);
+    assert.doesNotMatch(context,/DISCIPLINA poo/);
+  }
 });
 
 test("rejeita plano inválido e não publica conteúdo didático no resumo de metadados",()=>{

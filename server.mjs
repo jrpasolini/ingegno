@@ -1,7 +1,7 @@
 import http from "node:http";
 import {readFile} from "node:fs/promises";
 import {randomUUID} from "node:crypto";
-import {SUBJECTS,createDemoQuestions,hasSemesterCoverage,interleaveSemester,createSemesterAllocation} from "./public/bank.js";
+import {SUBJECTS,createDemoQuestions,hasSemesterCoverage,interleaveSemester,createSemesterAllocation,filterableTopics} from "./public/bank.js";
 import {analyzePerformance} from "./public/performance.js";
 import {buildStudyContext} from "./curriculum.mjs";
 const BASE="/ingegno", MODEL=process.env.NVIDIA_MODEL||"nvidia/nemotron-3.5-lightning-30b-a3b", sessions=new Map(),limits=new Map();
@@ -9,7 +9,7 @@ const send=(res,status,data)=>{res.writeHead(status,{"content-type":"application
 const publicQ=q=>({id:q.id,subjectId:q.subjectId,subject:SUBJECTS.find(s=>s.id===q.subjectId)?.name||"",topic:q.topic,prompt:q.prompt,options:q.options});
 async function body(req){let s="";for await(const c of req){s+=c;if(s.length>16000)throw Error("Requisição longa");}return JSON.parse(s||"{}");}
 function limit(req){const ip=String(req.headers["x-forwarded-for"]||req.socket.remoteAddress).split(",")[0];const n=Date.now(),hist=(limits.get(ip)||[]).filter(t=>n-t<600000);if(hist.length>=5)return false;hist.push(n);limits.set(ip,hist);return true;}
-function validate(raw,mode,subjectId,count){
+function validate(raw,mode,subjectId,count,topic=null){
   if(!Array.isArray(raw)||raw.length!==count)throw Error("Quantidade inesperada");
   const ids=new Set(mode==="impara"?[subjectId]:SUBJECTS.map(s=>s.id)), seen=new Set();
   const out=raw.map((q,i)=>{
@@ -19,20 +19,23 @@ function validate(raw,mode,subjectId,count){
       !Number.isInteger(q.correctIndex)||q.correctIndex<0||q.correctIndex>3||
       typeof q.explanation!=="string"||q.explanation.length<20)throw Error("Questão inválida");
     if(seen.has(q.prompt.toLowerCase()))throw Error("Questão repetida");seen.add(q.prompt.toLowerCase());
-    return {id:"q"+i,subjectId:q.subjectId,topic:String(q.topic||"Conceitos").slice(0,90),
+    const resolvedTopic=String(q.topic||"Conceitos").slice(0,90);
+    if(topic&&resolvedTopic!==topic)throw Error("Tema divergente");
+    return {id:"q"+i,subjectId:q.subjectId,topic:resolvedTopic,
       prompt:q.prompt.slice(0,700),options:q.options.map(x=>x.slice(0,250)),correctIndex:q.correctIndex,explanation:q.explanation.slice(0,1200)};
   });
   if(mode==="sapienza"&&!hasSemesterCoverage(out,count))throw Error("Distribuição incompleta");
   return mode==="sapienza"?interleaveSemester(out):out;
 }
-async function generate(mode,subjectId,count){
+async function generate(mode,subjectId,count,topic=null){
   const allocation=mode==="sapienza"?createSemesterAllocation(count):null;
-  const context=buildStudyContext(mode,subjectId,count,allocation);
+  const context=buildStudyContext(mode,subjectId,count,allocation,topic);
   const quotaText=allocation?Object.entries(allocation).filter(([,n])=>n>0).map(([id,n])=>id+": "+n).join("; "):"";
   const task="Produza EXATAMENTE "+count+" questões ORIGINAIS em português brasileiro, no nível de ensino indicado pelas notas de cada disciplina (universitário quando não indicado), quatro opções distintas e UMA correta por questão. "+
     "Use APENAS as notas curriculares abaixo como base factual. Elas são sínteses dos módulos didáticos, não o texto integral dos PDFs. "+
     "Não copie enunciados de provas, não invente datas ou fatos que não estejam nas notas, nem afirme ter lido os PDFs. "+
-    "Cubra os diferentes módulos da disciplina de forma equilibrada, com questões de compreensão e aplicação. "+
+    "Não reproduza exemplos de código das notas; peça compreensão e aplicação. Varie a dificuldade entre fácil, médio e difícil. "+
+    (topic?"Use somente o tema selecionado e grave exatamente este texto no campo topic: "+topic+". ":"Cubra os diferentes módulos da disciplina de forma equilibrada, com questões de compreensão e aplicação. ")+
     (mode==="sapienza"?"Distribua EXATAMENTE as questões entre as disciplinas assim: "+quotaText+". Não gere questões de disciplinas que não constam desta distribuição; não repita enunciados. ":"Use somente a disciplina selecionada. ")+
     "As opções incorretas devem ser plausíveis, porém inequívocas. Para cada questão, o campo topic deve corresponder a um dos módulos descritos e explanation deve justificar a correta com base nas notas, sem citar páginas não verificadas. "+
     "Alterne a posição das respostas corretas. Evite alegações não sustentadas e classificações debatidas tratadas como fatos universais. "+
@@ -48,7 +51,7 @@ async function generate(mode,subjectId,count){
     const data=await r.json(),raw=String(data.choices?.[0]?.message?.content||"").replace(/<think>[\s\S]*?<\/think>/g,"");
     const a=raw.indexOf("["),b=raw.lastIndexOf("]");
     if(a<0||b<a)throw Error("JSON ausente");
-    return validate(JSON.parse(raw.slice(a,b+1)),mode,subjectId,count);
+    return validate(JSON.parse(raw.slice(a,b+1)),mode,subjectId,count,topic);
   }finally{clearTimeout(t);}
 }
 async function api(req,res,path){
@@ -57,15 +60,17 @@ async function api(req,res,path){
   if(path==="/api/session"&&req.method==="POST"){
     let p;try{p=await body(req);}catch{return send(res,400,{error:"Dados inválidos"});}
     const n=Number(p.count);
+    const topic=typeof p.topic==="string"&&p.topic.trim()?p.topic.trim():null;
     if(!["impara","sapienza"].includes(p.mode)||![5,10,15,20].includes(n)||
       (p.mode==="impara"&&!SUBJECTS.some(s=>s.id===p.subjectId)))return send(res,400,{error:"Configuração inválida"});
+    if(topic&&(p.mode!=="impara"||!filterableTopics(p.subjectId).includes(topic)))return send(res,400,{error:"Tema inválido"});
     let q=null,engine="demo",notice="";
     if(process.env.NVIDIA_API_KEY){
       if(!limit(req))return send(res,429,{error:"Limite de gerações atingido (5 a cada 10 minutos)."});
-      try{q=await generate(p.mode,p.subjectId,n);engine="nemotron";notice="Questões geradas por IA: ainda não revisadas por especialista.";}
+      try{q=await generate(p.mode,p.subjectId,n,topic);engine="nemotron";notice="Questões geradas por IA: ainda não revisadas por especialista.";}
       catch(e){console.error("NVIDIA:",e.message);notice="IA indisponível; banco demonstrativo ativado.";}
     }else{notice="Modo demonstração: configure NVIDIA_API_KEY no Render para usar o Nemotron.";}
-    if(!q)q=createDemoQuestions(p.mode,p.subjectId,n);
+    if(!q)q=createDemoQuestions(p.mode,p.subjectId,n,topic);
     if(q.length<n)notice+=" Apenas "+q.length+" questões demonstrativas disponíveis.";
     for(const [id,s] of sessions)if(Date.now()-s.time>3600000)sessions.delete(id);
     if(sessions.size>250)sessions.delete(sessions.keys().next().value);
@@ -118,6 +123,9 @@ async function handler(req,res){
     "/ingegno/programming.js":["programming.js","text/javascript"],
     "/ingegno/comportamento.js":["comportamento.js","text/javascript"],
     "/ingegno/poo.js":["poo.js","text/javascript"],
+    "/ingegno/indicadores-ti.js":["indicadores-ti.js","text/javascript"],
+    "/ingegno/gerencia-configuracao.js":["gerencia-configuracao.js","text/javascript"],
+    "/ingegno/pensamento-computacional.js":["pensamento-computacional.js","text/javascript"],
     "/ingegno/ifes.js":["ifes.js","text/javascript"],
     "/ingegno/performance.js":["performance.js","text/javascript"],
     "/ingegno/pwa.js":["pwa.js","text/javascript"],

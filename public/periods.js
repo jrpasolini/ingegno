@@ -7,7 +7,7 @@ export const PERIODS = [
   { id: "1", label: "1º Período", subjectIds: [] },
   { id: "2", label: "2º Período", subjectIds: [] },
   { id: "3", label: "3º Período", subjectIds: [] },
-  { id: "4", label: "4º Período", subjectIds: ["comportamento", "poo"] },
+  { id: "4", label: "4º Período", subjectIds: ["comportamento", "poo", "indicadores-ti", "gerencia-configuracao", "pensamento-computacional"] },
   {
     id: "outros",
     label: "Outros",

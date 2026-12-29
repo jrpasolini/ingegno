@@ -7,7 +7,7 @@ const styles=await readFile(new URL("../public/styles.css",import.meta.url),"utf
 const js=await readFile(new URL("../public/app.js",import.meta.url),"utf8");
 
 test("o layout de caderno mantém as três telas e controles da API",()=>{
-  const ids=["welcome","quiz","result","subject","subject-wrap","subject-column","period","subject-empty","subject-count","sapienza-hint","count-group",
+  const ids=["welcome","quiz","result","subject","subject-wrap","subject-column","period","theme","theme-wrap","subject-empty","subject-count","sapienza-hint","count-group",
     "time-group","start-btn","start-notice","counter","quiz-mode","timer","progress-fill",
     "question-tag","question-text","answers","quit-btn","next-btn","quiz-notice","score",
     "percent","duration","review","review-count","again-btn"];
@@ -21,6 +21,7 @@ test("o layout de caderno mantém as três telas e controles da API",()=>{
   for(const time of ["none","total","question"])assert.ok(html.includes('data-time="'+time+'"'));
   assert.match(html,/>PERÍODO</);
   assert.match(html,/>DISCIPLINAS</);
+  assert.match(html,/>TEMA</);
   assert.match(html,/Nenhuma disciplina cadastrada ainda/);
   assert.match(html,/id="subject-count"/);
   assert.match(js,/subject-count/);
