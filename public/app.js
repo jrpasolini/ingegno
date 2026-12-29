@@ -134,7 +134,8 @@ async function start(){
     const r=await fetch("./api/session",{method:"POST",headers:{"Content-Type":"application/json"},
       body:JSON.stringify({mode:requestedMode,...(requestedMode==="impara"?{subjectId}:{}),...(topic?{topic}:{}),count:state.count})});
     if(!r.ok){
-      if(r.status!==404)throw Error((await r.json().catch(()=>({}))).error||"Falha na API.");
+      const unavailable=r.status===404||r.status===405||(r.status>=500&&r.status<=599);
+      if(!unavailable)throw Error((await r.json().catch(()=>({}))).error||"Falha na API.");
       throw Error("API_OFFLINE");
     }
     session=await r.json();if(!Array.isArray(session.questions)||!session.questions.length)throw Error("Simulado vazio");
