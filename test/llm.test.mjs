@@ -8,6 +8,7 @@ import {
   GENERATE_BUDGET_MS
 } from "../llm.mjs";
 import {
+  buildGenerationPrompt,
   parseModelJson,
   parseQuestionsPayload,
   shuffleQuestion,
@@ -198,6 +199,71 @@ test("NVIDIA mantém chat_template_kwargs e top_p",async()=>{
   assert.equal(body.top_p,0.95);
   assert.deepEqual(body.chat_template_kwargs,{enable_thinking:false});
   assert.equal("thinking" in body,false);
+});
+
+test("explicação com letra da alternativa não é embaralhada",()=>{
+  const original=validQuestion({
+    correctIndex:1,
+    options:["alfa","bravo","charlie","delta"],
+    explanation:"A alternativa B atende a esses critérios."
+  });
+  const shuffled=shuffleQuestion(original,()=>0);
+  assert.deepEqual(shuffled.options,original.options);
+  assert.equal(shuffled.correctIndex,original.correctIndex);
+  assert.equal(shuffled.explanation,original.explanation);
+});
+
+test("outras referências a letra ou posição também preservam a ordem",()=>{
+  const cases=[
+    "As alternativas A e C estão incorretas neste item.",
+    "A opção C descreve o comportamento esperado.",
+    "A letra D não corresponde ao conceito pedido.",
+    "A resposta B justifica o encaminhamento correto.",
+    "O gabarito correto aparece em (B) neste enunciado.",
+    "Marque B) somente depois de ler o comando.",
+    "A segunda alternativa apresenta a definição pedida.",
+    "A primeira opção resume o mecanismo descrito."
+  ];
+  for(const explanation of cases){
+    const original=validQuestion({correctIndex:2,options:["alfa","bravo","charlie","delta"],explanation});
+    const shuffled=shuffleQuestion(original,()=>0);
+    assert.deepEqual(shuffled.options,original.options,explanation);
+    assert.equal(shuffled.correctIndex,2,explanation);
+  }
+});
+
+test("opção que depende da ordem também preserva a ordem original",()=>{
+  const original=validQuestion({
+    correctIndex:3,
+    options:["alfa","bravo","charlie","todas as anteriores"],
+    explanation:"A combinação das três primeiras afirmações cobre o conceito pedido."
+  });
+  const shuffled=shuffleQuestion(original,()=>0);
+  assert.deepEqual(shuffled.options,original.options);
+  assert.equal(shuffled.correctIndex,3);
+});
+
+test("artigos e termos técnicos com letras continuam sendo embaralhados",()=>{
+  const cases=[
+    "A resposta a essa questão depende do conteúdo das alternativas.",
+    "A alternativa a ser escolhida descreve o roteamento entre redes.",
+    "A linguagem C usa ponteiros para percorrer o tabuleiro do jogo.",
+    "A vitamina D não faz parte deste conteúdo de redes de computadores."
+  ];
+  for(const explanation of cases){
+    const original=validQuestion({correctIndex:2,options:["alfa","bravo","charlie","delta"],explanation});
+    const shuffled=shuffleQuestion(original,()=>0);
+    assert.equal(shuffled.options[shuffled.correctIndex],original.options[original.correctIndex],explanation);
+    assert.notEqual(shuffled.correctIndex,original.correctIndex,explanation);
+    assert.deepEqual([...shuffled.options].sort(),[...original.options].sort());
+  }
+});
+
+test("o prompt pede explicação pelo conteúdo, sem letra nem opção de ordem",()=>{
+  const prompt=buildGenerationPrompt("impara","redes",5,null,"contexto de teste","");
+  assert.match(prompt,/conteúdo/i);
+  assert.match(prompt,/letra|posição/i);
+  assert.match(prompt,/todas as anteriores/i);
 });
 
 test("falhas registram provedor e motivo sem a chave",async()=>{

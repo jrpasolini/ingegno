@@ -72,7 +72,24 @@ export function validateQuestions(raw,mode,subjectId,count,topic=null){
   return mode==="sapienza"?interleaveSemester(out):out;
 }
 
+const LETTER_AFTER_LABEL=/(?:alternativas?|op(?:ç|c)(?:ão|ões|ao|oes)|letras?|respostas?)\s+[A-D]\b/;
+const LETTER_IN_PARENS=/\([A-D]\)/;
+const LETTER_WITH_PAREN=/(?:^|[^A-Za-zÀ-ÿ0-9])[A-D]\)/;
+const POSITION_REF=/\b(?:a\s+)?(?:primeira|segunda|terceira|quarta|última|ultima)\s+(?:alternativa|op(?:ção|cao))\b/i;
+const ORDER_DEPENDENT=/(?:todas|nenhuma)\s+(?:as|das)\s+(?:anteriores|acima|alternativas|op(?:ç|c)(?:ões|oes))|ambas as anteriores/i;
+
+export function keepsOriginalOptionOrder(question){
+  const explanation=String(question.explanation||"");
+  if(LETTER_AFTER_LABEL.test(explanation)||LETTER_IN_PARENS.test(explanation)||
+    LETTER_WITH_PAREN.test(explanation)||POSITION_REF.test(explanation)||
+    ORDER_DEPENDENT.test(explanation))return true;
+  return (question.options||[]).some(option=>ORDER_DEPENDENT.test(String(option)));
+}
+
 export function shuffleQuestion(question,random=Math.random){
+  if(keepsOriginalOptionOrder(question)){
+    return {...question,options:question.options.slice(),correctIndex:question.correctIndex};
+  }
   const tagged=question.options.map((text,index)=>({text,correct:index===question.correctIndex}));
   for(let i=tagged.length-1;i>0;i--){
     const j=Math.floor(random()*(i+1));
@@ -95,6 +112,8 @@ export function buildGenerationPrompt(mode,subjectId,count,topic,context,quotaTe
     "As opções incorretas devem ser plausíveis, porém inequívocas. Para cada questão, o campo topic deve corresponder a um dos módulos descritos e explanation deve justificar a correta com base nas notas, sem citar páginas não verificadas. "+
     "Alterne a posição das respostas corretas. Evite alegações não sustentadas e classificações debatidas tratadas como fatos universais. "+
     "As quatro alternativas de cada questão devem ter comprimento semelhante, no máximo cerca de 200 caracteres cada. "+
+    "Na explanation, refira-se às alternativas pelo conteúdo, nunca pela letra ou pela posição. "+
+    "Não use opções que dependam da ordem, como \"todas as anteriores\". "+
     "Não mencione \"as notas\" nem o material de origem no texto da questão. "+
     "Responda somente um objeto json {\"questions\":[...]} cujos itens tenham {subjectId,topic,prompt,options:[quatro strings],correctIndex:inteiro 0..3,explanation:string}. "+
     "NOTAS CURRICULARES:\n"+context;
