@@ -6,7 +6,7 @@ import {setTimeout as sleep} from "node:timers/promises";
 test("backend responde, cria sessão e corrige deterministicamente",async()=>{
   const port=33000+Math.floor(Math.random()*2000);
   const origin="http://127.0.0.1:"+port;
-  const child=spawn(process.execPath,["server.mjs"],{env:{...process.env,PORT:String(port),NVIDIA_API_KEY:""},stdio:"pipe"});
+  const child=spawn(process.execPath,["server.mjs"],{env:{...process.env,PORT:String(port),NVIDIA_API_KEY:"",DEEPSEEK_API_KEY:"",OPENAI_COMPAT_API_KEY:"",AI_ENABLED:"true"},stdio:"pipe"});
   try{
     let ready=false;
     for(let i=0;i<50;i++){
@@ -128,5 +128,8 @@ test("backend responde, cria sessão e corrige deterministicamente",async()=>{
 
 test("cada simulado continua com um pedido de questões e um de parecer",async()=>{
   const source=await readFile(new URL("../server.mjs",import.meta.url),"utf8");
-  assert.equal((source.match(/integrate\.api\.nvidia\.com/g)||[]).length,2);
+  assert.equal((source.match(/completeWithFallback\(/g)||[]).length,2);
+  const llm=await readFile(new URL("../llm.mjs",import.meta.url),"utf8");
+  assert.match(llm,/integrate\.api\.nvidia\.com/);
+  assert.match(llm,/api\.deepseek\.com/);
 });

@@ -12,6 +12,14 @@ services:
     envVars:
       - key: NODE_ENV
         value: production
+      - key: AI_ENABLED
+        value: "true"
+      - key: LLM_PROVIDERS
+        value: deepseek,nvidia
+      - key: DEEPSEEK_MODEL
+        value: deepseek-flash
+      - key: DEEPSEEK_API_KEY
+        sync: false
       - key: NVIDIA_MODEL
         value: nvidia/nemotron-3.5-lightning-30b-a3b
       - key: NVIDIA_API_KEY
